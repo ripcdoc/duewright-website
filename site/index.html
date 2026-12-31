@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Duewright Billpay: a free bill planner for your household</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A free, open-source bill planner for a household, on a server you run yourself. It walks you through your bills one at a time and saves ahead for the big ones.">
+<link rel="canonical" href="https://duewright.nobull-it.com/">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#4a2e4f" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f0a1c" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Duewright Billpay">
+<meta property="og:title" content="You pay what’s due. It sees what’s coming.">
+<meta property="og:description" content="A free, open-source bill planner for a household, on a server you run yourself. It walks you through your bills one at a time and saves ahead for the big ones.">
+<meta property="og:url" content="https://duewright.nobull-it.com/">
+<meta property="og:image" content="https://duewright.nobull-it.com/img/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Duewright Billpay on a phone, with Dewey Hoot saluting in front of a sunrise">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:Fraunces;font-weight:300;font-display:swap;src:url(img/fraunces-latin-300-normal.woff2) format('woff2')}
+@font-face{font-family:Fraunces;font-weight:700;font-display:swap;src:url(img/fraunces-latin-700-normal.woff2) format('woff2')}
+:root{color-scheme:light dark;--plum:#4a2e4f;--gold:#efaf45;--white:#f9f5f0;
+--page:light-dark(#f9f5f0,#1a121c);--ink:light-dark(#4a2e4f,#f9f5f0);--soft:light-dark(#6a5470,#c6b4ca);--line:light-dark(#ddd0df,#47364c);
+--peach:light-dark(#f7d9a4,#36273a);
+--sky-top:light-dark(#4a2e4f,#0f0a1c);--sky-high:light-dark(#7b3f5c,#2a1838);--sky-low:light-dark(#d97e55,#63344f);--sky-end:light-dark(#f6c56c,#a8573f);
+--rays:light-dark(rgb(255 227 166/.13),transparent);--glow:light-dark(rgb(255 217 138/.6),rgb(255 217 138/.35));--ground:light-dark(#3a2340,#150c1b);
+--hills:url(img/hills-light.svg);--stars:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--hills:url(img/hills-dark.svg);--stars:url(img/stars.svg)}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--hills:url(img/hills-dark.svg);--stars:url(img/stars.svg)}
+.d{display:none!important}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .d{display:block!important}:root:not([data-theme=light]) .l{display:none!important}}
+:root[data-theme=dark] .d{display:block!important}:root[data-theme=dark] .l{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--page);color:var(--ink);font:1.0625rem/1.55 system-ui,sans-serif;overflow-x:clip}
+img,video{max-width:100%;height:auto}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(1.9rem,4vw,2.75rem)}h3{font-size:1.35rem;line-height:1.25}
+p{margin:0;max-width:36em;text-wrap:pretty}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.in{width:min(1160px,100% - 2.5rem);margin-inline:auto}
+section{padding-block:clamp(3.5rem,8vw,6.5rem)}
+.lead{font-size:1.2rem;color:var(--soft);margin-top:1rem}
+.button{display:inline-flex;align-items:center;min-height:3.25rem;padding:.5rem 1.6rem;border-radius:99px;font-weight:650;text-decoration:none;background:var(--gold);color:#2b1a2f}
+.button:hover{background:#f6c56c}
+.button.line{background:none;color:var(--white);box-shadow:inset 0 0 0 2px currentColor}.button.line:hover{background:rgb(255 255 255/.12)}
+.buttons{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:2rem}
+
+.hero{--sx:71%;--sy:calc(100% - 13rem);--sun:15.5rem;--hh:18rem;position:relative;isolation:isolate;overflow:hidden;color:var(--white);background:var(--ground);padding:0}
+.hero::before,.hero::after{content:'';position:absolute;inset:0;z-index:-2;pointer-events:none}
+.hero::before{background:linear-gradient(90deg,light-dark(rgb(74 46 79/.6),transparent),transparent 58%),radial-gradient(circle at var(--sx) var(--sy),var(--gold) calc(var(--sun) - 1px),transparent var(--sun)),radial-gradient(circle at var(--sx) var(--sy),var(--glow) var(--sun),transparent calc(var(--sun)*1.7)),repeating-conic-gradient(from 1deg at var(--sx) var(--sy),var(--rays) 0 4deg,transparent 4.2deg 9.8deg,var(--rays) 10deg),var(--stars) 100% 0/60% auto no-repeat,linear-gradient(var(--sky-top),var(--sky-high) calc(var(--sy)*.7),var(--sky-low) calc(var(--sy)*.92),var(--sky-end) var(--sy))}
+.hero::after{top:auto;height:var(--hh);z-index:-1;background:var(--hills) 50% 0/auto var(--hh) repeat-x}
+nav{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem 1.75rem;padding-block:1.25rem}
+nav img{display:block;width:13.5rem}nav a:first-child{margin-right:auto}
+nav a:not(:first-child){display:inline-flex;align-items:center;min-height:3rem;text-decoration:none;font-weight:600}nav a:not(:first-child):hover{text-decoration:underline}
+.first{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:2rem;align-items:end;padding-top:1.5rem}
+.words{align-self:start;padding-block:1.75rem 13rem}
+h1{font-size:clamp(2.3rem,3.9vw,3.25rem);line-height:1.05}h1 span{display:block}
+.words p{font-size:1.2rem;margin-top:1.5rem;max-width:27em}
+.scene{display:flex;justify-content:center;align-items:flex-end}
+.phone{border:.55rem solid #1c1020;border-radius:2.6rem;overflow:hidden;background:#1c1020;box-shadow:0 1.5rem 3.5rem rgb(20 5 25/.45)}
+.phone img{display:block;width:100%;border-radius:2rem}
+.scene .phone{width:17.5rem;height:31rem;flex:none;border-bottom:0;border-radius:2.6rem 2.6rem 0 0}
+.scene .dewey{width:14rem;flex:none;margin:0 0 1.5rem -3.5rem;position:relative}
+
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.75rem;margin-top:3rem;padding:0;list-style:none}
+.steps .crop{height:23rem;border-radius:1.6rem;overflow:hidden;border:.35rem solid #1c1020;margin-bottom:1.25rem;background:var(--page)}
+.steps img{width:100%}
+.steps p{color:var(--soft);margin-top:.4rem}
+.note{font-size:.95rem;color:var(--soft);margin-top:2rem}
+
+.ahead{background:var(--peach)}.ahead .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(2rem,6vw,5rem);align-items:center}
+.ahead .lead{color:inherit}
+.ahead .phone{width:min(20rem,100%);height:29rem;margin:auto;margin-bottom:calc(-1*clamp(3.5rem,8vw,6.5rem));align-self:end;border-bottom:0;border-radius:2.6rem 2.6rem 0 0}
+.sum{margin:2rem 0 0;padding:0;list-style:none;max-width:30rem}
+.sum li{display:flex;justify-content:space-between;gap:1rem;padding:.8rem 0;border-top:1px solid light-dark(#cfa869,#5c4662)}.sum b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sum li:last-child{font-size:1.25rem;font-weight:700;border-top-width:3px;border-color:currentColor}
+
+.more{overflow:hidden}.more .desk{display:block;border-radius:1rem;box-shadow:0 1.5rem 4rem rgb(40 15 50/.28);margin:2.75rem 0 3.5rem}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.5rem 3rem}
+.cols p{color:var(--soft);margin-top:.4rem}
+
+.never{background:var(--plum);color:var(--white)}
+.never ul{list-style:none;margin:2.5rem 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem 3rem}
+.never li{font:300 clamp(1.4rem,2.6vw,1.9rem)/1.25 Fraunces,Georgia,serif;border-top:3px solid var(--gold);padding-top:1.1rem}
+.never p{margin-top:2.5rem;font-size:1.2rem}
+
+.film{text-align:center}.film .lead{margin-inline:auto}
+video{display:block;width:100%;aspect-ratio:16/9;background:#f9f5f0;border-radius:1.25rem;margin-top:2.5rem;box-shadow:0 1.5rem 4rem rgb(40 15 50/.28)}
+
+.install{padding-top:0}.install .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(2rem,6vw,5rem)}
+.install ul{padding-left:1.2rem;margin:.6rem 0 0}.install li{margin-block:.4rem}.install h3{margin-top:2rem}
+ol.do{list-style:none;counter-reset:n;padding:0;margin:0}
+ol.do li{counter-increment:n;display:grid;grid-template-columns:3rem minmax(0,1fr);padding:1.1rem 0;margin:0;border-bottom:1px solid var(--line)}
+ol.do li:first-child{padding-top:0}
+ol.do li::before{content:counter(n);font:700 1.8rem/1.1 Fraunces,Georgia,serif}
+ol.do p{color:var(--soft)}
+.install .button{background:var(--ink);color:var(--page)}.install .button:hover{opacity:.88}
+
+footer{position:relative;isolation:isolate;overflow:hidden;color:var(--white);background:linear-gradient(var(--sky-top),var(--sky-high) 45%,var(--sky-low));text-align:center;padding:clamp(3.5rem,8vw,6rem) 0 2rem}
+footer::after{content:'';position:absolute;inset:auto 0 0;height:29rem;z-index:-1;background:var(--hills) 50% 0/auto 13rem repeat-x,linear-gradient(var(--ground),var(--ground)) 0 100%/100% 16.1rem no-repeat}
+footer .lead{color:inherit;margin-inline:auto}
+footer .buttons{justify-content:center}
+footer ul{list-style:none;padding:0;margin:14.5rem 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.75rem}
+footer li a{display:inline-flex;align-items:center;min-height:3rem}
+.nobull{display:flex;align-items:center;justify-content:center;gap:.9rem;margin:1.75rem auto;font:700 1.35rem/1.2 Fraunces,Georgia,serif}
+.nobull img{width:4.25rem}
+.small{font-size:.9rem;margin-inline:auto;opacity:.85}.small+.small{margin-top:.4rem}
+
+@media(max-width:900px){
+.hero{--sx:62%;--sy:calc(100% - 9rem);--sun:min(11rem,42vw);--hh:15rem}
+.first{grid-template-columns:minmax(0,1fr);gap:1rem;padding-top:0}.words{padding-block:1.5rem 1rem}
+.scene .phone{width:min(14.5rem,56vw);height:24rem;border-width:.45rem .45rem 0;border-radius:2rem 2rem 0 0}.scene .phone img{border-radius:1.6rem}
+.scene .dewey{width:min(11rem,40vw);margin-left:-2.5rem;margin-bottom:.75rem}
+.steps{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-1.25rem;padding:0 1.25rem 1rem;scroll-padding-left:1.25rem}
+.steps li{flex:0 0 min(16.5rem,74vw);scroll-snap-align:start}
+.cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+.install .in{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+footer::after{height:32rem;background-size:auto 13rem,100% 19.1rem}
+nav a:nth-child(2),nav a:nth-child(3),nav a:nth-child(4){display:none}nav img{width:11.5rem}
+.words p{font-size:1.1rem}
+.ahead .in,.cols,.never ul{grid-template-columns:minmax(0,1fr)}
+.never ul{gap:1.5rem}.ahead .phone{height:25rem;width:min(17rem,80%)}
+.more .desk{width:150%;max-width:none;border-radius:1rem 0 0 1rem}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+<nav aria-label="Main"><a href="#top"><img src="img/duewright-white.svg" alt="Duewright Billpay"></a><a href="#what">What it does</a><a href="#video">Video</a><a href="#install">Install</a><a href="https://github.com/ripcdoc/duewright-billpay">GitHub</a></nav>
+<div class="first" id="top">
+<div class="words"><h1><span>You pay what’s due.</span><span>It sees what’s coming.</span></h1>
+<p>Duewright is a free bill planner for your household. It walks you through your bills one at a time, and saves a little toward the big ones so a yearly bill is not a surprise.</p>
+<p>It runs on a server of your own, not on ours.</p>
+<div class="buttons"><a class="button" href="#install">How to install it</a><a class="button line" href="#video">Watch the video</a></div></div>
+<div class="scene"><div class="phone"><img class="l" src="img/home-light.webp" width="640" height="1385" alt="The Duewright home screen, with a button to start the January session"><img class="d" src="img/home-dark.webp" width="640" height="1385" alt="The Duewright home screen, with a button to start the January session"></div><img class="dewey" src="img/dewey-hoot.webp" width="636" height="825" alt="Dewey Hoot, an owl in round glasses, a hat and a plum uniform, saluting."></div>
+</div></div></header>
+
+<main>
+<section id="what"><div class="in">
+<h2>Sit down once, and the bills are done</h2>
+<p class="lead">Once a month, or on each payday, Duewright asks one thing at a time. It saves after every step, so you can stop and carry on later.</p>
+<ol class="steps" id="steps" tabindex="0" aria-label="The four steps of a session">
+
+<li><div class="crop"><img class="l" src="img/plan-light.webp" width="640" height="957" loading="lazy" alt="A month’s plan, listing each bill and what it gets"><img class="d" src="img/plan-dark.webp" width="640" height="957" loading="lazy" alt="A month’s plan, listing each bill and what it gets"></div><h3>See the plan</h3><p>Enter what your bank shows. Duewright works out where the money goes, and says exactly what is short.</p></li>
+<li><div class="crop"><img class="l" src="img/pay-light.webp" width="640" height="957" loading="lazy" alt="One bill to pay: Electric, $94.00"><img class="d" src="img/pay-dark.webp" width="640" height="957" loading="lazy" alt="One bill to pay: Electric, $94.00"></div><h3>Pay one bill at a time</h3><p>Pay on the biller’s site, then record it. If an amount looks wrong, it asks again.</p></li>
+<li><div class="crop"><img class="l" src="img/move-light.webp" width="640" height="957" loading="lazy" alt="One savings transfer of $200.00, split between two bills"><img class="d" src="img/move-dark.webp" width="640" height="957" loading="lazy" alt="One savings transfer of $200.00, split between two bills"></div><h3>Make one transfer</h3><p>A single move to savings covers every big bill that is on its way.</p></li>
+<li><div class="crop"><img class="l" src="img/done-light.webp" width="640" height="957" loading="lazy" alt="The month is done and everything is saved"><img class="d" src="img/done-dark.webp" width="640" height="957" loading="lazy" alt="The month is done and everything is saved"></div><h3>Finished</h3><p>Print the month’s report if you like. Duewright remembers the rest until next time.</p></li>
+</ol>
+<p class="note">Every picture here shows an invented household.</p>
+</div></section>
+
+<section class="ahead"><div class="in">
+<div><h2>Big bills get paid a little at a time</h2>
+<p class="lead">Car insurance twice a year, property tax once. Duewright splits them into monthly amounts and tells you the one transfer to make.</p>
+<ul class="sum"><li><span>Car insurance, this month</span><b>$120.00</b></li><li><span>Property tax, this month</span><b>$80.00</b></li><li><span>One transfer to savings</span><b>$200.00</b></li></ul></div>
+<div class="phone"><img class="l" src="img/savings-light.webp" width="640" height="957" loading="lazy" alt="The savings screen, showing progress toward car insurance and property tax"><img class="d" src="img/savings-dark.webp" width="640" height="957" loading="lazy" alt="The savings screen, showing progress toward car insurance and property tax"></div>
+</div></section>
+
+<section class="more"><div class="in">
+<h2>It keeps track, so you don’t have to</h2>
+<img class="desk l" src="img/desk-light.webp" width="1800" height="1125" loading="lazy" alt="Duewright on a computer: what needs attention, what is due in the next 30 days, and savings so far"><img class="desk d" src="img/desk-dark.webp" width="1800" height="1125" loading="lazy" alt="Duewright on a computer: what needs attention, what is due in the next 30 days, and savings so far">
+<div class="cols" id="cols">
+<div><h3>Fits your paydays</h3><p>Once a month, twice a month, every two weeks or every week. Bills can come on any rhythm, from weekly to yearly.</p></div>
+<div><h3>Honest when money is tight</h3><p>Nothing is dropped quietly. You see the exact amount that is short, and ways to cover it.</p></div>
+<div><h3>A way out of card debt</h3><p>See when each card is done, what the interest costs, and what a little extra would change.</p></div>
+<div><h3>Ready for surprises</h3><p>A one-off bill can be paid now or wait for the next session. You see what each choice would leave.</p></div>
+<div><h3>Reminders where you want them</h3><p>On the home screen, by email, as a phone message or in your calendar app.</p></div>
+<div><h3>Records you can find</h3><p>Search every payment, compare months, print a report or save a spreadsheet.</p></div>
+<div><h3>Notices what costs more</h3><p>It tells you when a bill has gone up, and what each subscription costs in a year.</p></div>
+<div><h3>Made for two</h3><p>Each person has their own sign-in, with two-factor codes if you want them.</p></div>
+<div><h3>Someone else can take over</h3><p>Print a page that explains the bills, in case something happens to you.</p></div>
+</div>
+</div></section>
+
+<section class="never"><div class="in">
+<h2>What it will never do</h2>
+<ul><li>Move your money</li><li>Connect to your bank</li><li>Store a biller’s password</li></ul>
+<p>You pay at the biller’s own site or by phone, then record it. Duewright helps you decide and remember.</p>
+</div></section>
+
+<section class="film" id="video"><div class="in">
+<h2>See it in one minute</h2>
+<video controls playsinline preload="metadata" poster="img/poster.jpg" src="duewright-video.mp4" aria-label="One-minute video tour of Duewright Billpay"></video>
+</div></section>
+
+<section class="install" id="install"><div class="in">
+<div><h2>You’ll need a server of your own</h2>
+<p class="lead">Duewright is not a website you sign up for. You, or someone who helps you with computers, puts it on a small server at home or a rented one. Allow about an hour.</p>
+<h3>Have ready</h3>
+<ul><li>A Linux machine, virtual machine or container with 1 GB of memory and 8 GB of disk</li><li>A Tailscale account, so only the people you choose can reach it</li><li>A second place for backups, on different hardware</li></ul>
+<h3>Where it stands today</h3>
+<p>This is an early version. Version 1.0 is not out yet, so keep backups and test restoring one. It is a planning tool, not financial advice.</p></div>
+<div><ol class="do" id="do">
+<li><div><h3 style="margin:0">Install Docker</h3><p>It runs Duewright as one container, with one data folder.</p></div></li>
+<li><div><h3 style="margin:0">Download two small settings files</h3><p>They work as they are.</p></div></li>
+<li><div><h3 style="margin:0">Start it</h3><p>One command, then a quick check that it answers.</p></div></li>
+<li><div><h3 style="margin:0">Turn on private access</h3><p>Tailscale lets your own phones and computers in, and keeps it off the public internet.</p></div></li>
+<li><div><h3 style="margin:0">Create your account</h3><p>Add it to your phone’s home screen, and invite the other person if you share the bills.</p></div></li>
+<li><div><h3 style="margin:0">Look around with sample data</h3><p>Everything in it is invented, and one button takes it out again.</p></div></li>
+</ol>
+<div class="buttons"><a class="button" href="https://github.com/ripcdoc/duewright-billpay/blob/main/docs/install.md">Open the full install guide</a></div></div>
+</div></section>
+</main>
+
+<footer><div class="in">
+<h2>Free, and open for anyone to read</h2>
+<p class="lead">The code is on GitHub under the GNU AGPL, version 3. You may use it, change it and share it.</p>
+<div class="buttons"><a class="button" href="https://github.com/ripcdoc/duewright-billpay">See Duewright on GitHub</a></div>
+<ul><li><a href="https://github.com/ripcdoc/duewright-billpay/blob/main/docs/duewright-user-manual.pdf">User manual</a></li><li><a href="https://github.com/ripcdoc/duewright-billpay/blob/main/docs/getting-started.md">Getting started</a></li><li><a href="https://github.com/ripcdoc/duewright-billpay/blob/main/CHANGELOG.md">What’s new</a></li><li><a href="https://github.com/ripcdoc/duewright-billpay/blob/main/CONTRIBUTING.md">Report a problem</a></li></ul>
+<div class="nobull"><img src="img/nobull-mark-on-dark.png" alt=""><span>by NoBull IT Solutions</span></div>
+<p class="small">© 2026 NoBull IT Solutions. The Duewright name, logo and Dewey Hoot are not covered by the code’s license.</p>
+</div></footer>
+</body>
+</html>
